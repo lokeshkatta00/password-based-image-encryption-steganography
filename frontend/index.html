@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Image Data Security Encrypted Data + Authentication</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+    <div class="logo">Image Security</div>
+    <ul>
+        <li><a id="nav-home" href="#" onclick="showPage('home')" class="active">Home</a></li>
+        <li><a id="nav-message" href="#" onclick="showPage('message')">Message</a></li>
+        <li><a id="nav-image" href="#" onclick="showPage('image')">Image</a></li>
+        <li><a id="nav-document" href="#" onclick="showPage('document')">Document</a></li>
+    </ul>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home" class="page active">
+<header class="banner"></header>
+<div class="container">
+    <h2>Welcome to Image Data Security</h2>
+    <p>Protect your text using encrypted data (cipher text) steganography with password authentication. Encode your message into images and decrypt them safely using a password. You can also hide an entire image or document inside another image.</p>
+    <div class="btn-group">
+        <a class="btn" onclick="showPage('message')">Message</a>
+        <a class="btn btn-secondary" onclick="showPage('image')">Image</a>
+        <a class="btn" onclick="showPage('document')">Document</a>
+    </div>
+</div>
+</div>
+
+<!-- ==================== MESSAGE PAGE ==================== -->
+<div id="message" class="page">
+<div class="container">
+    <h2>Message Steganography</h2>
+    <div class="sub-tabs">
+        <button class="sub-tab active" onclick="showSub('message','enc')">Encode</button>
+        <button class="sub-tab" onclick="showSub('message','dec')">Decode</button>
+    </div>
+
+    <!-- MESSAGE ENCODE -->
+    <div id="message-enc" class="sub-section active">
+        <input type="file" id="encImg" accept="image/*">
+        <textarea id="encText" placeholder="Enter text to hide..."></textarea>
+        <input type="password" id="encPass" placeholder="Password for decryption">
+        <div class="filename-row">
+            <input type="text" id="encFilename" placeholder="Save as filename">
+            <span class="fn-ext">.png</span>
+        </div>
+        <button onclick="encode()">Encode & Save</button>
+        <canvas id="encCanvas"></canvas>
+    </div>
+
+    <!-- MESSAGE DECODE -->
+    <div id="message-dec" class="sub-section">
+        <input type="file" id="decImg" accept="image/*">
+        <button onclick="decode()">Extract Encrypted Data</button>
+
+        <h3>Encrypted Data (Cipher Text):</h3>
+        <textarea id="cipherOutput" placeholder="Encrypted data appears here..."></textarea>
+
+        <h3>Authentication:</h3>
+        <input type="password" id="decPass" placeholder="Enter password">
+        <button onclick="unlock()">Decrypt</button>
+
+        <h3>Decrypted (Plain Text):</h3>
+        <textarea id="decryptedOutput" placeholder="Decrypted plain text appears here..."></textarea>
+
+        <canvas id="decCanvas"></canvas>
+    </div>
+</div>
+</div>
+
+<!-- ==================== IMAGE PAGE ==================== -->
+<div id="image" class="page">
+<div class="container">
+    <h2>Image Steganography</h2>
+    <div class="sub-tabs">
+        <button class="sub-tab active" onclick="showSub('image','enc')">Encode</button>
+        <button class="sub-tab" onclick="showSub('image','dec')">Decode</button>
+    </div>
+
+    <!-- IMAGE ENCODE -->
+    <div id="image-enc" class="sub-section active">
+        <h3>Cover Image</h3>
+        <input type="file" id="imgEncCover" accept="image/*">
+        <div class="img-preview-row">
+            <img id="imgEncCoverPreview">
+            <div class="img-meta" id="imgEncCoverMeta"></div>
+        </div>
+
+        <h3>Secret Image (to hide)</h3>
+        <input type="file" id="imgEncSecret" accept="image/*">
+        <div class="img-preview-row">
+            <img id="imgEncSecretPreview">
+            <div class="img-meta" id="imgEncSecretMeta"></div>
+        </div>
+
+        <input type="password" id="imgEncPass" placeholder="Password for decryption" style="margin-top:20px;">
+        <div class="filename-row">
+            <input type="text" id="imgEncFilename" placeholder="Save as filename">
+            <span class="fn-ext">.png</span>
+        </div>
+        <div class="cap-bar" id="imgEncCap">
+            <div class="cap-track"><div class="cap-fill" id="imgEncCapFill"></div></div>
+            <div class="cap-text"><span id="imgEncCapLeft">0 / 0</span><span id="imgEncCapPct">0%</span></div>
+        </div>
+        <div class="note" id="imgEncResize"></div>
+        <button onclick="imgEncode()">Encode & Save</button>
+        <canvas id="imgEncCanvas"></canvas>
+    </div>
+
+    <!-- IMAGE DECODE -->
+    <div id="image-dec" class="sub-section">
+        <input type="file" id="imgDecFile" accept="image/*">
+        <div class="img-preview-row">
+            <img id="imgDecPreview">
+        </div>
+        <input type="password" id="imgDecPass" placeholder="Enter password" style="margin-top:20px;">
+        <button onclick="imgDecode()">Extract Hidden Image</button>
+
+        <div class="decoded-wrap" id="imgDecodedWrap">
+            <h3>Extracted Secret Image:</h3>
+            <img id="imgDecodedImg">
+            <button class="btn-small" onclick="downloadDecodedImg()">Download PNG</button>
+        </div>
+        <canvas id="imgDecCanvas"></canvas>
+    </div>
+</div>
+</div>
+
+<!-- ==================== DOCUMENT PAGE ==================== -->
+<div id="document" class="page">
+<div class="container">
+    <h2>Document Steganography</h2>
+    <div class="sub-tabs">
+        <button class="sub-tab active" onclick="showSub('document','enc')">Encode</button>
+        <button class="sub-tab" onclick="showSub('document','dec')">Decode</button>
+    </div>
+
+    <!-- DOC ENCODE -->
+    <div id="document-enc" class="sub-section active">
+        <h3>Cover Image</h3>
+        <input type="file" id="docEncCover" accept="image/*">
+        <div class="img-preview-row">
+            <img id="docEncCoverPreview">
+            <div class="img-meta" id="docEncCoverMeta"></div>
+        </div>
+
+        <h3>Document (to hide)</h3>
+        <input type="file" id="docEncFile">
+        <div class="img-meta" id="docEncFileMeta" style="margin-top:10px;"></div>
+
+        <input type="password" id="docEncPass" placeholder="Password for decryption" style="margin-top:20px;">
+        <div class="filename-row">
+            <input type="text" id="docEncFilename" placeholder="Save as filename">
+            <span class="fn-ext">.png</span>
+        </div>
+        <div class="cap-bar" id="docEncCap">
+            <div class="cap-track"><div class="cap-fill" id="docEncCapFill"></div></div>
+            <div class="cap-text"><span id="docEncCapLeft">0 / 0</span><span id="docEncCapPct">0%</span></div>
+        </div>
+        <div class="note" id="docEncNote"></div>
+        <button onclick="docEncode()">Encode & Save</button>
+        <canvas id="docEncCanvas"></canvas>
+    </div>
+
+    <!-- DOC DECODE -->
+    <div id="document-dec" class="sub-section">
+        <input type="file" id="docDecFile" accept="image/*">
+        <div class="img-preview-row">
+            <img id="docDecPreview">
+        </div>
+        <input type="password" id="docDecPass" placeholder="Enter password" style="margin-top:20px;">
+        <button onclick="docDecode()">Extract Hidden Document</button>
+
+        <div class="decoded-wrap" id="docDecodedWrap">
+            <h3>Extracted Document:</h3>
+            <div class="img-meta" id="docDecodedMeta"></div>
+            <button class="btn-small" onclick="downloadDecodedDoc()">Download Document</button>
+        </div>
+        <canvas id="docDecCanvas"></canvas>
+    </div>
+</div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
